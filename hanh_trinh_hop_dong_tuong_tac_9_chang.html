@@ -1,0 +1,85 @@
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Bảng tương tác 9 chặng của hành trình hợp đồng, bấm vào mỗi chặng để xem việc cần làm, công cụ và rủi ro.</h2>
+<div style="padding:0.5rem 0">
+<div style="display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:16px;align-items:start">
+<div id="nav" style="display:flex;flex-direction:column;gap:4px"></div>
+<div id="panel" style="background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:1rem 1.25rem;min-height:340px"></div>
+</div>
+</div>
+<script>
+const S=[
+{n:1,t:"Gặp khách & khơi gợi nhu cầu",ph:"Tiếp cận",c:"#1D9E75",
+tool:["ePOS web","Form chẩn đoán","Bản khảo sát nhu cầu (mẫu A / B / C)"],
+do:["Chẩn đoán theo thứ tự: chân dung → dòng tiền → ma trận rủi ro → tháp tài sản → mảnh ghép thiếu","Chọn mẫu khảo sát theo tình trạng gia đình, hỏi trước rồi chọn, đừng đoán từ tuổi","Khách thích giấy thì dùng form in, thích máy tính thì làm trên ePOS","Đọc lại bức tranh cho khách nghe, chờ khách gật đầu mới sang chặng 2"],
+risk:["Nhắc tên sản phẩm trước khi khách xác nhận bức tranh → khách vào thế phòng thủ","Chẩn đoán hụt → về sau phải nhờ quản lý chốt hộ"]},
+
+{n:2,t:"Trình bày giải pháp",ph:"Tiếp cận",c:"#1D9E75",
+tool:["ePOS web / M-PA (lên bảng minh họa)","File Excel (tóm tắt so sánh)"],
+do:["Lên thử vài phương án trên ePOS, tóm tắt sang Excel để khách dễ so sánh","Kiểm ngưỡng phí: bảo vệ thuần ≤ 15% thu nhập (thiết kế thực tế dưới 10%) · có tích lũy đầu tư ≤ 30%","Đi từ mảnh ghép thiếu sang công cụ lấp mảnh ghép, không đi từ sản phẩm","Nói rõ điểm yếu, điều kiện loại trừ, thời gian chờ TRƯỚC khi khách đồng ý"],
+risk:["Tô hồng → khách đặt sai kỳ vọng, vỡ đúng lúc cần dùng quyền lợi","eFNA sai lệch với bảng minh họa → không tạo tiếp được minh họa"]},
+
+{n:3,t:"Khai thông tin & upload hồ sơ",ph:"Lập hồ sơ",c:"#7F77DD",
+tool:["ePOS","Checklist chuẩn bị trước khi ký","Sổ tay thẩm định — mục khai thông tin"],
+do:["Gửi checklist cho khách trước 1–2 ngày, rà đủ giấy tờ trước buổi ký","Tra sổ tay cho từng tình trạng sức khỏe khách kê khai","Ghi âm tư vấn: bắt buộc với sản phẩm UL và ILP, làm trước khi nộp hồ sơ","OTP gửi về số của khách — khách tự đọc mã","Chụp chứng từ từ bản gốc, không dùng camera trước, toàn bộ bằng tiếng Việt"],
+risk:["Khai thiếu sức khỏe → khách bị từ chối chi trả nhiều năm sau","Đọc OTP thay khách hoặc dùng số điện thoại của mình → vi phạm nghiêm trọng","Nộp hồ sơ quá 3 ngày làm việc kể từ khi xác thực OTP → phải làm lại"]},
+
+{n:4,t:"Thanh toán",ph:"Lập hồ sơ",c:"#7F77DD",
+tool:["ePOS","dongphi.manulife.com"],
+do:["Kiểm kỹ số hợp đồng / mã hồ sơ trước khi chuyển","Giữ biên lai, gửi khách một bản","Xác nhận tiền đã vào hệ thống rồi mới báo khách là xong"],
+risk:["Nhận tiền mặt hộ khách → rủi ro kỷ luật nghề nghiệp lớn nhất, không có ngoại lệ","Hồ sơ không có phí hoặc thiếu phí → hệ thống tự đóng sau 7 ngày"]},
+
+{n:5,t:"Theo dõi thẩm định",ph:"Thẩm định",c:"#378ADD",
+tool:["App M-PA","AWS","Email"],
+do:["Kiểm tra trạng thái hồ sơ hàng ngày trong tuần đầu","Chủ động nhắn tin cập nhật cho khách kể cả khi chưa có tiến triển","Phản hồi yêu cầu bổ sung trong 24 giờ"],
+risk:["Im lặng → khách nghĩ mình bị bỏ quên, đây là giai đoạn khách lo nhất","Để đến nhắc lần 3 (T+21) mới xử lý → hồ sơ gần chạm mốc tự đóng T+30"]},
+
+{n:6,t:"Xử lý yêu cầu thẩm định",ph:"Thẩm định",c:"#378ADD",
+tool:["Synergy Portal 2.0","Bản lưu ý khi đi khám thẩm định"],
+do:["Bổ sung giấy tờ và điền biểu mẫu trực tuyến, không nộp bản cứng","Khách được mời khám: gửi bản lưu ý TRƯỚC ngày khám, không gửi sát giờ","Liên hệ phòng khám trước ít nhất 1 ngày, đi cùng khách khi khám"],
+risk:["Chậm bổ sung → hệ thống tự đóng hồ sơ và hoàn phí ở mốc T+30","Khách tưởng được mời khám là dấu hiệu xấu → cần giải thích ngay"]},
+
+{n:7,t:"Kết quả & thư thỏa thuận",ph:"Thẩm định",c:"#378ADD",
+tool:["App M-PA"],
+do:["Đọc kỹ điều kiện: loại trừ cái gì, tăng phí bao nhiêu","Giải thích bằng ngôn ngữ đời thường kèm ví dụ tình huống cụ thể","Hỏi lại: anh/chị hiểu là trong trường hợp… thì hợp đồng sẽ không chi trả, đúng không ạ?","Nếu bị từ chối: báo sớm, rà lại xem có công cụ khác phù hợp không"],
+risk:["Để khách ký thư thỏa thuận mà chưa hiểu → kỳ vọng sai ngay từ đầu"]},
+
+{n:8,t:"Xác thực M-Pro",ph:"Thẩm định",c:"#378ADD",
+tool:["Điện thoại của khách có micro và camera"],
+do:["Kiểm tra máy khách: đã cấp quyền camera và micro, mạng ổn định, pin đủ","Hướng dẫn khách tự làm, đủ sáng, không đeo kính, không đội mũ","Khách có 5 ngày theo lịch để hoàn tất, hệ thống nhắc sau 2 ngày"],
+risk:["Ngày hoàn tất M-Pro trùng hoặc sau sinh nhật khách → phí đổi, phải làm lại từ đầu","Xác thực khuôn mặt thất bại hoặc khách bấm Cần hỗ trợ → link mất hiệu lực"]},
+
+{n:9,t:"Bàn giao & xác nhận bàn giao",ph:"Bàn giao",c:"#D85A30",
+tool:["eACK online hoặc giấy xác nhận","Checklist bàn giao 1 trang"],
+do:["Nhận thông báo hợp đồng được cấp → đặt nhắc lịch ngày thứ 14 ngay","Buổi bàn giao 70 phút theo checklist, mốc cứng phút 47 chuyển sang xin giới thiệu","Khuyến khích khách dùng eACK thay xác nhận bằng giấy","Xác nhận bàn giao ngay sau buổi, không để sang hôm sau"],
+risk:["Quá 21 ngày từ ngày cấp → khấu trừ 300.000đ","Quá 30 ngày → mất 100% hoa hồng của hợp đồng đó, không có cách cứu","Làm qua loa và ngại xin giới thiệu — hai sai lầm phổ biến nhất"]}];
+
+const nav=document.getElementById('nav'),panel=document.getElementById('panel');
+let cur=1;
+function render(){
+  nav.innerHTML='';
+  let lastPh='';
+  S.forEach(s=>{
+    if(s.ph!==lastPh){
+      const h=document.createElement('div');
+      h.textContent=s.ph;
+      h.style.cssText='font-size:12px;color:var(--text-muted);margin:10px 0 2px;padding-left:2px';
+      nav.appendChild(h);lastPh=s.ph;
+    }
+    const b=document.createElement('button');
+    const on=s.n===cur;
+    b.innerHTML='<span style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:'+s.c+';color:#fff;font-size:12px;flex:none">'+s.n+'</span><span style="text-align:left;line-height:1.35">'+s.t+'</span>';
+    b.style.cssText='display:flex;align-items:center;gap:9px;width:100%;padding:8px 10px;font-size:13px;border-radius:var(--radius);cursor:pointer;text-align:left;border:0.5px solid '+(on?'var(--border-strong)':'transparent')+';background:'+(on?'var(--surface-1)':'transparent')+';color:var(--text-primary)';
+    b.onclick=()=>{cur=s.n;render();};
+    nav.appendChild(b);
+  });
+  const s=S.find(x=>x.n===cur);
+  panel.innerHTML=
+   '<div style="display:flex;align-items:center;gap:10px;margin-bottom:4px"><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:'+s.c+';color:#fff;font-size:14px">'+s.n+'</span><span style="font-size:18px;font-weight:500">'+s.t+'</span></div>'
+  +'<div style="display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 16px">'+s.tool.map(t=>'<span style="font-size:12px;padding:3px 10px;border-radius:var(--radius);background:var(--surface-1);color:var(--text-secondary)">'+t+'</span>').join('')+'</div>'
+  +'<div style="font-size:13px;color:var(--text-secondary);margin-bottom:6px">Việc cần làm</div>'
+  +'<ul style="margin:0 0 18px;padding-left:18px;font-size:14px;line-height:1.65">'+s.do.map(d=>'<li style="margin-bottom:5px">'+d+'</li>').join('')+'</ul>'
+  +'<div style="font-size:13px;color:var(--text-danger);margin-bottom:6px">Rủi ro của chặng này</div>'
+  +'<ul style="margin:0 0 18px;padding-left:18px;font-size:14px;line-height:1.65;color:var(--text-secondary)">'+s.risk.map(d=>'<li style="margin-bottom:5px">'+d+'</li>').join('')+'</ul>'
+  +'<button onclick="sendPrompt(\'Giải thích kỹ hơn chặng '+s.n+' — '+s.t+' — trong hành trình hợp đồng\')" style="font-size:13px;padding:6px 12px">Hỏi kỹ hơn về chặng này ↗</button>';
+}
+render();
+</script>
